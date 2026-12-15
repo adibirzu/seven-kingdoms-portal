@@ -285,7 +285,7 @@ body {
     background: var(--bg-primary);
     color: var(--text-primary);
     line-height: 1.6;
-    overflow-x: hidden;
+    overflow-x: clip;
     min-height: 100vh;
 }
 
@@ -7565,5 +7565,662 @@ a.service-card {
     .top-sql-table th,
     .top-sql-table td {
         padding: 8px;
+    }
+}
+
+/* Platform Command Center */
+:root {
+    --command-bg: #10191a;
+    --command-panel: #172223;
+    --command-raised: #1e2d2e;
+    --command-rule: #374b4c;
+    --command-ink: #edf4ef;
+    --command-muted: #b2c4bf;
+    --command-accent: #a4e5cf;
+    --command-on-accent: #132d25;
+    --mobile-bar-height: 3.75rem;
+}
+
+[data-theme="light"] {
+    --command-bg: #f5f8f6;
+    --command-panel: #ffffff;
+    --command-raised: #e8f1ed;
+    --command-rule: #b6c8c0;
+    --command-ink: #172925;
+    --command-muted: #465e56;
+    --command-accent: #17624c;
+    --command-on-accent: #ffffff;
+}
+
+[data-theme="redwood"] {
+    --command-bg: #f6f2eb;
+    --command-panel: #fffcf6;
+    --command-raised: #eee5da;
+    --command-rule: #cbbcae;
+    --command-ink: #29211c;
+    --command-muted: #63544a;
+    --command-accent: #903724;
+    --command-on-accent: #ffffff;
+}
+
+body.command-center {
+    background: var(--command-bg);
+    color: var(--command-ink);
+    accent-color: var(--command-accent);
+}
+
+.command-center::before,
+.command-center::after {
+    content: none;
+}
+
+.command-center ::selection {
+    background: var(--command-accent);
+    color: var(--command-on-accent);
+}
+
+.command-center :focus-visible {
+    outline: 2px solid var(--command-accent);
+    outline-offset: 3px;
+}
+
+.command-center :where(a, summary) {
+    text-underline-offset: .22em;
+}
+
+.skip-main {
+    position: fixed;
+    z-index: 120;
+    top: .75rem;
+    left: .75rem;
+    padding: .65rem 1rem;
+    color: var(--command-on-accent);
+    background: var(--command-accent);
+    transform: translateY(-180%);
+}
+
+.skip-main:focus {
+    transform: none;
+}
+
+.mobile-bar {
+    display: none;
+}
+
+.command-center .sidebar {
+    width: var(--sidebar-width);
+    background: var(--command-panel);
+    border-color: var(--command-rule);
+    backdrop-filter: none;
+    scrollbar-color: var(--command-rule) transparent;
+    overflow-y: auto;
+}
+
+.command-center .sidebar-header {
+    padding: 1.15rem 1rem;
+    border-color: var(--command-rule);
+    gap: .55rem;
+}
+
+.command-center .brand-text {
+    display: inline;
+    font-size: .99rem;
+    color: var(--command-ink);
+    background: none;
+    -webkit-text-fill-color: currentColor;
+}
+
+.command-center .oracle-logo .logo-icon {
+    width: 1.65rem;
+    height: 1.65rem;
+}
+
+.command-center .theme-toggle {
+    flex-shrink: 0;
+    color: var(--command-muted);
+}
+
+.command-center .theme-option {
+    color: var(--command-muted);
+}
+
+.command-center .theme-option.active {
+    color: var(--command-on-accent);
+    background: var(--command-accent);
+}
+
+.command-center .nav-menu {
+    margin: 0;
+    padding: .85rem;
+    flex: 1 0 auto;
+    overflow: visible;
+}
+
+.command-center .nav-item,
+.sidebar-directory {
+    color: var(--command-muted);
+    font-size: .92rem;
+    padding: .56rem .8rem;
+    border-radius: .45rem;
+}
+
+.command-center .nav-item span {
+    display: inline;
+}
+
+.command-center .nav-item.active,
+.command-center .nav-item:hover,
+.sidebar-directory:hover {
+    color: var(--command-accent);
+    background: var(--command-raised);
+    box-shadow: none;
+}
+
+.command-center .nav-indicator {
+    display: none;
+}
+
+.sidebar-directory {
+    display: block;
+    margin-bottom: .65rem;
+    border: 1px solid var(--command-rule);
+    color: var(--command-accent);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.command-center .sidebar-footer {
+    padding: .95rem 1rem;
+    border-color: var(--command-rule);
+}
+
+.command-center .toggle-label {
+    display: block;
+    color: var(--command-muted);
+}
+
+.command-center .toggle-options {
+    display: flex;
+    width: 100%;
+}
+
+.command-center button.toggle-option {
+    font-family: inherit;
+    border: 0;
+    border-radius: .25rem;
+    background: transparent;
+    color: var(--command-muted);
+}
+
+.command-center button.toggle-option.active {
+    color: var(--command-ink);
+}
+
+.command-center .main-content {
+    margin-left: var(--sidebar-width);
+    padding: 2rem clamp(1.3rem, 3.4vw, 4rem) 4rem;
+    background: var(--command-bg);
+}
+
+#module-home {
+    max-width: 100rem;
+    margin-inline: auto;
+    animation: none;
+}
+
+.command-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, .45fr);
+    gap: 2rem;
+    align-items: end;
+    padding-block: 1.25rem 2rem;
+    border-bottom: 1px solid var(--command-rule);
+}
+
+.command-intro h1,
+.estate h2,
+.command-section-header h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    line-height: 1.09;
+    letter-spacing: -.033em;
+    text-wrap: balance;
+}
+
+.command-intro h1 {
+    max-width: 22ch;
+    font-size: 2.85rem;
+    font-weight: 700;
+}
+
+.command-intro p,
+.command-section-header p {
+    max-width: 65ch;
+    margin: .85rem 0 0;
+    color: var(--command-muted);
+    font-size: 1.045rem;
+}
+
+.command-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem 1rem;
+    margin-top: 1.3rem;
+}
+
+.command-actions a,
+.estate-links a,
+.estate-use-cases a {
+    color: var(--command-accent);
+    font-weight: 600;
+}
+
+.command-actions a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.65rem;
+}
+
+.command-actions .command-primary {
+    padding-inline: .85rem;
+    border-radius: .4rem;
+    background: var(--command-accent);
+    color: var(--command-on-accent);
+    text-decoration: none;
+}
+
+.command-primary:hover {
+    text-decoration: underline;
+}
+
+.command-flow {
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--command-rule);
+    border-radius: .85rem;
+    background: var(--command-panel);
+}
+
+.command-flow h2 {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    margin: 0;
+}
+
+.command-flow dl {
+    margin: .8rem 0 0;
+    font-size: .91rem;
+}
+
+.command-flow dt {
+    color: var(--command-muted);
+    font-size: .8rem;
+}
+
+.command-flow dd {
+    margin: 0;
+}
+
+.command-flow dd + dt {
+    margin-top: .55rem;
+    padding-top: .55rem;
+    border-top: 1px solid var(--command-rule);
+}
+
+.command-flow dd span {
+    color: var(--command-accent);
+    margin-inline: .18rem;
+}
+
+.estate,
+.command-section-header {
+    margin-top: 2rem;
+    scroll-margin-top: 1.25rem;
+}
+
+.estate h2,
+.command-section-header h2 {
+    font-size: 1.9rem;
+}
+
+.estate-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(11rem, .35fr);
+    gap: .75rem;
+    margin-top: 1rem;
+}
+
+.estate [hidden] {
+    display: none !important;
+}
+
+.estate-toolbar label {
+    display: grid;
+    gap: .25rem;
+    min-width: 0;
+    color: var(--command-muted);
+    font-size: .88rem;
+    font-weight: 500;
+}
+
+.estate-toolbar :is(input, select) {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: .45rem .7rem;
+    border: 1px solid var(--command-rule);
+    border-radius: .45rem;
+    color: var(--command-ink);
+    background-color: var(--command-panel);
+    font: inherit;
+    font-size: 1rem;
+}
+
+.estate-toolbar input::placeholder {
+    color: var(--command-muted);
+    opacity: 1;
+}
+
+.estate-status {
+    margin: .7rem 0;
+    color: var(--command-muted);
+    font: .8rem var(--font-mono);
+}
+
+.estate-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: .75rem;
+    margin-top: .75rem;
+}
+
+.estate-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem;
+    min-width: 0;
+    background: var(--command-panel);
+    border: 1px solid var(--command-rule);
+    border-radius: .8rem;
+}
+
+.estate-card h3,
+.estate-use-cases h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.16rem;
+    line-height: 1.22;
+    text-wrap: balance;
+}
+
+.estate-category {
+    margin: 0 0 .45rem;
+    color: var(--command-muted);
+    font-size: .8rem;
+    font-weight: 500;
+}
+
+.estate-summary {
+    margin: .5rem 0 .65rem;
+    color: var(--command-muted);
+    line-height: 1.45;
+}
+
+.estate-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .3rem .8rem;
+    margin-top: auto;
+    font-size: .91rem;
+}
+
+.estate-details {
+    margin-top: .8rem;
+    border-top: 1px solid var(--command-rule);
+}
+
+.estate-details summary {
+    padding-top: .55rem;
+    cursor: pointer;
+    font-size: .9rem;
+    font-weight: 600;
+}
+
+.estate-details summary:hover {
+    color: var(--command-accent);
+}
+
+.estate-empty,
+.estate-use-cases {
+    margin: .8rem 0;
+    padding: 1rem;
+    background: var(--command-panel);
+    border: 1px solid var(--command-rule);
+    border-radius: .7rem;
+}
+
+.estate-use-cases ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: .5rem 1.4rem;
+    margin: .75rem 0 0;
+    padding-inline-start: 1.2rem;
+}
+
+.estate-dialog {
+    box-sizing: border-box;
+    width: min(38rem, calc(100% - 1.5rem));
+    max-height: calc(100dvh - 2rem);
+    padding: clamp(1rem, 3vw, 1.7rem);
+    inset: 0;
+    margin: auto;
+    border: 1px solid var(--command-rule);
+    border-radius: .9rem;
+    background: var(--command-panel);
+    color: var(--command-ink);
+}
+
+.estate-dialog::backdrop {
+    background: rgb(7 14 13 / 68%);
+}
+
+.estate-dialog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 1rem;
+}
+
+.estate-dialog-header h2 {
+    font-size: 1.55rem;
+}
+
+.estate-dialog button,
+.mobile-bar button {
+    border: 1px solid var(--command-rule);
+    border-radius: .4rem;
+    padding: .48rem .7rem;
+    background: var(--command-raised);
+    color: var(--command-ink);
+    font: inherit;
+    cursor: pointer;
+}
+
+.estate-knowledge {
+    margin: .8rem 0 0;
+    line-height: 1.5;
+}
+
+.estate-knowledge dt {
+    margin-top: .85rem;
+    font-weight: 600;
+}
+
+.estate-knowledge dd {
+    margin: .15rem 0 0;
+    color: var(--command-muted);
+}
+
+#oci-use-cases,
+.workflow-title[id] {
+    scroll-margin-top: 1.25rem;
+}
+
+.mindmap-scroll {
+    overflow: auto;
+    margin-top: .8rem;
+    border: 1px solid var(--command-rule);
+    border-radius: .85rem;
+    background: var(--command-panel);
+}
+
+.mindmap-scroll .mindmap-container {
+    min-width: 62rem;
+    margin: 0;
+}
+
+#module-home .workflow-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#module-home .showcase-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr));
+}
+
+.sql-table-scroll,
+#traceWaterfall {
+    overflow-x: auto;
+}
+
+.log-analytics-demo .query-input {
+    min-width: 0;
+}
+
+@media (max-width: 1220px) {
+    .command-intro {
+        grid-template-columns: 1fr;
+        align-items: start;
+        gap: 1rem;
+    }
+
+    .command-intro h1 {
+        font-size: 2.7rem;
+    }
+
+    .command-flow dl {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        column-gap: .9rem;
+    }
+
+    .command-flow dt {
+        grid-row: 1;
+    }
+
+    .command-flow dd {
+        grid-row: 2;
+    }
+
+    .command-flow dd + dt {
+        margin-top: 0;
+        padding-top: 0;
+        border-top: 0;
+    }
+}
+
+@media (max-width: 880px) {
+    .mobile-bar {
+        position: sticky;
+        top: 0;
+        z-index: 105;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: .6rem;
+        min-height: var(--mobile-bar-height);
+        padding: .5rem 1rem;
+        border-bottom: 1px solid var(--command-rule);
+        background: var(--command-panel);
+    }
+
+    .mobile-bar a {
+        color: var(--command-ink);
+        font: 700 1rem var(--font-display);
+        text-decoration: none;
+    }
+
+    .command-center .sidebar {
+        display: none;
+        top: var(--mobile-bar-height);
+        width: min(20rem, 100%);
+        box-shadow: 0 12px 24px rgb(0 0 0 / 22%);
+    }
+
+    .command-center .sidebar.is-open {
+        display: flex;
+    }
+
+    .command-center .main-content {
+        margin-left: 0;
+        padding-top: 1rem;
+    }
+
+    #module-home .workflow-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .estate,
+    .command-section-header,
+    #oci-use-cases,
+    .workflow-title[id] {
+        scroll-margin-top: calc(var(--mobile-bar-height) + .75rem);
+    }
+}
+
+@media (max-width: 550px) {
+    .command-intro h1 {
+        font-size: 2.25rem;
+    }
+
+    .command-flow dl,
+    .estate-toolbar {
+        display: block;
+    }
+
+    .command-flow dd + dt {
+        margin-top: .55rem;
+    }
+
+    .estate-toolbar label + label {
+        margin-top: .6rem;
+    }
+
+    .estate h2,
+    .command-section-header h2 {
+        font-size: 1.55rem;
+    }
+
+    .command-center :is(.namespaces-grid, .example-cards-grid, .apm-features) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .command-center :is(.use-case-tabs, .results-header, .results-stats, .view-toggle, .fleet-header, .fleet-summary) {
+        flex-wrap: wrap;
+        gap: .55rem;
+    }
+
+    .namespace-card code,
+    .trace-frame {
+        overflow-wrap: anywhere;
+    }
+
+    .trace-frame {
+        flex-direction: column;
+        gap: .3rem;
+    }
+
+    #traceWaterfall > :is(.waterfall-header, .waterfall-row) {
+        min-width: 29rem;
     }
 }

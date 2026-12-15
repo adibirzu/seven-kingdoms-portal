@@ -184,12 +184,12 @@ Juice Shop-inspired e-commerce platform with 60 products across 7 houses and 19 
 - **Admin Panel**: Unauthenticated admin access
 
 ### OCI Observability Overview
-- **Command Center**: Unified view of all OCI O&M services
+- **Command Center**: Search the [estate directory](https://portal.octodemo.cloud/#estate-directory) by project, category, or OCI use case. Each project entry links to its service and describes the architecture, telemetry, and a demo scenario.
 - **Service Modules**: Log Analytics, APM, Ops Insights, Database Management, and more
 - **Interactive Mindmap**: Visual service relationship explorer
 - **OCI Monitoring Query Builder**: MQL generation tool
 - **AI Chat Assistant**: OCI Observability Q&A
-- **Dark/Light/Redwood Themes**: Multiple theme support with glassmorphism effects
+- **Dark, Light, and Redwood themes**: Switch themes and compare OCI service tiers from the navigation.
 
 ### Deployment
 - **Multi-infrastructure**: VM, Docker, OCI Container Instances, OKE (Kubernetes)
