@@ -5,15 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="OCI Observability & Management Platform - Unified monitoring, logging, tracing, and management for Oracle Cloud Infrastructure">
     <meta name="theme-color" content="#0f1117">
-    <title>OCI Observability & Management Platform</title>
-
-    <!-- Critical CSS inline for faster first paint -->
-    <style>
-        body { margin: 0; background: #0f1117; color: #e4e4e7; font-family: system-ui, -apple-system, sans-serif; }
-        .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 220px; background: #16181d; z-index: 100; }
-        .main-content { margin-left: 220px; min-height: 100vh; }
-        .module { display: none; } .module.active { display: block; }
-    </style>
+    <title>OCI Observability &amp; Platform Command Center</title>
 
     <!-- Fonts: preconnect + display=swap for non-blocking load -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,9 +21,14 @@
     <link rel="preload" as="image" href="/static/oci-icons/LoggingAnalytics.png">
     <link rel="preload" as="image" href="/static/oci-icons/APM.png">
 </head>
-<body>
+<body class="command-center">
+    <a class="skip-main" href="#command-main">Skip to content</a>
     <!-- Navigation Sidebar -->
-    <nav class="sidebar">
+    <header class="mobile-bar">
+        <a href="/">OCI Command Center</a>
+        <button id="mobile-menu" type="button" aria-controls="primary-navigation" aria-expanded="false">Menu</button>
+    </header>
+    <nav class="sidebar" id="primary-navigation" aria-label="Platform navigation">
         <div class="sidebar-header">
             <div class="oracle-logo">
                 <svg viewBox="0 0 40 40" class="logo-icon">
@@ -45,8 +42,8 @@
                     </defs>
                 </svg>
             </div>
-            <span class="brand-text">OCI O&M</span>
-            <button class="theme-toggle" id="themeToggle" title="Toggle light/dark theme">
+            <span class="brand-text">OCI Command Center</span>
+            <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle light or dark theme" title="Toggle light or dark theme">
                 <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <circle cx="12" cy="12" r="5"/>
                     <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
@@ -58,7 +55,8 @@
         </div>
 
         <ul class="nav-menu">
-            <li class="nav-item active" data-module="home">
+            <li><a class="sidebar-directory" href="#estate-directory">Estate directory</a></li>
+            <li class="nav-item active" data-module="home" tabindex="0" role="button" aria-current="true">
                 <div class="nav-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <circle cx="12" cy="12" r="3"/>
@@ -69,7 +67,7 @@
                 <span>Command Center</span>
                 <div class="nav-indicator"></div>
             </li>
-            <li class="nav-item" data-module="monitoring">
+            <li class="nav-item" data-module="monitoring" tabindex="0" role="button">
                 <div class="nav-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
@@ -78,7 +76,7 @@
                 <span>Monitoring</span>
                 <div class="nav-indicator"></div>
             </li>
-            <li class="nav-item" data-module="ebs">
+            <li class="nav-item" data-module="ebs" tabindex="0" role="button">
                 <div class="nav-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <rect x="2" y="3" width="20" height="14" rx="2"/>
@@ -88,7 +86,7 @@
                 <span>E-Business Suite</span>
                 <div class="nav-indicator"></div>
             </li>
-            <li class="nav-item" data-module="fusion">
+            <li class="nav-item" data-module="fusion" tabindex="0" role="button">
                 <div class="nav-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M12 2L2 7l10 5 10-5-10-5z"/>
@@ -99,7 +97,7 @@
                 <span>Fusion & OIC</span>
                 <div class="nav-indicator"></div>
             </li>
-            <li class="nav-item" data-module="loganalytics">
+            <li class="nav-item" data-module="loganalytics" tabindex="0" role="button">
                 <div class="nav-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
@@ -110,7 +108,7 @@
                 <span>Log Analytics</span>
                 <div class="nav-indicator"></div>
             </li>
-            <li class="nav-item" data-module="apm">
+            <li class="nav-item" data-module="apm" tabindex="0" role="button">
                 <div class="nav-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
@@ -119,7 +117,7 @@
                 <span>APM</span>
                 <div class="nav-indicator"></div>
             </li>
-            <li class="nav-item" data-module="opsinsights">
+            <li class="nav-item" data-module="opsinsights" tabindex="0" role="button">
                 <div class="nav-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
@@ -130,7 +128,7 @@
                 <span>Ops Insights</span>
                 <div class="nav-indicator"></div>
             </li>
-            <li class="nav-item" data-module="dbmgmt">
+            <li class="nav-item" data-module="dbmgmt" tabindex="0" role="button">
                 <div class="nav-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <ellipse cx="12" cy="5" rx="9" ry="3"/>
@@ -141,7 +139,7 @@
                 <span>Database Mgmt</span>
                 <div class="nav-indicator"></div>
             </li>
-            <li class="nav-item" data-module="ai">
+            <li class="nav-item" data-module="ai" tabindex="0" role="button">
                 <div class="nav-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2z"/>
@@ -152,7 +150,7 @@
                 <span>AI / GenAI</span>
                 <div class="nav-indicator"></div>
             </li>
-            <li class="nav-item" data-module="sevenkingdoms">
+            <li class="nav-item" data-module="sevenkingdoms" tabindex="0" role="button">
                 <div class="nav-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M12 2L2 7l10 5 10-5-10-5z"/>
@@ -170,18 +168,18 @@
             <div class="theme-selector">
                 <span class="toggle-label">Theme</span>
                 <div class="theme-options" id="themeOptions">
-                    <button class="theme-option active" data-theme="dark" title="Dark Theme">
+                    <button class="theme-option active" data-theme="dark" title="Dark Theme" type="button" aria-label="Dark Theme" aria-pressed="true">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
                             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
                         </svg>
                     </button>
-                    <button class="theme-option" data-theme="light" title="Light Theme">
+                    <button class="theme-option" data-theme="light" title="Light Theme" type="button" aria-label="Light Theme" aria-pressed="false">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
                             <circle cx="12" cy="12" r="5"/>
                             <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
                         </svg>
                     </button>
-                    <button class="theme-option" data-theme="redwood" title="OCI Redwood Theme">
+                    <button class="theme-option" data-theme="redwood" title="OCI Redwood Theme" type="button" aria-label="OCI Redwood Theme" aria-pressed="false">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
                             <path d="M12 2L2 7l10 5 10-5-10-5z"/>
                             <path d="M2 17l10 5 10-5"/>
@@ -196,8 +194,8 @@
                 <span class="toggle-label">Service Tier</span>
                 <div class="toggle-switch tier-switch" id="tierToggle">
                     <div class="toggle-options">
-                        <span class="toggle-option active" data-value="free">Free</span>
-                        <span class="toggle-option" data-value="paid">Paid</span>
+                        <button type="button" class="toggle-option active" data-value="free" aria-pressed="true">Free</button>
+                        <button type="button" class="toggle-option" data-value="paid" aria-pressed="false">Paid</button>
                     </div>
                     <div class="toggle-slider"></div>
                 </div>
@@ -208,8 +206,8 @@
                 <span class="toggle-label">Cloud Guard</span>
                 <div class="toggle-switch" id="cloudGuardToggle">
                     <div class="toggle-options">
-                        <span class="toggle-option active" data-value="free">Free</span>
-                        <span class="toggle-option" data-value="paid">Paid</span>
+                        <button type="button" class="toggle-option active" data-value="free" aria-pressed="true">Free</button>
+                        <button type="button" class="toggle-option" data-value="paid" aria-pressed="false">Paid</button>
                     </div>
                     <div class="toggle-slider"></div>
                 </div>
@@ -218,45 +216,301 @@
     </nav>
 
     <!-- Main Content Area -->
-    <main class="main-content">
+    <main class="main-content" id="command-main" tabindex="-1">
         <!-- Module: Home / Command Center -->
         <section class="module active" id="module-home">
-            <!-- Hero Section -->
-            <div class="hero-section">
-                <div class="hero-content">
-                    <div class="badge new" style="margin-bottom: 16px;">Welcome to OCI Observability</div>
-                    <h1 class="hero-title">Complete Visibility for Your Cloud</h1>
-                    <p class="hero-description">
-                        Oracle Cloud Infrastructure Observability & Management provides a unified platform for monitoring, logging, tracing, and managing your entire cloud infrastructure. From application performance to database health, get the insights you need to deliver exceptional experiences.
-                    </p>
-                    <div style="display: flex; gap: 16px; flex-wrap: wrap;">
-                        <a href="https://docs.oracle.com/en-us/iaas/Content/cloud-adoption-framework/monitoring-and-observability.htm" target="_blank" class="cta-button">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
-                                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
-                            </svg>
-                            View Documentation
-                        </a>
-                        <a href="https://livelabs.oracle.com/" target="_blank" class="cta-button secondary">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <polygon points="5 3 19 12 5 21 5 3"/>
-                            </svg>
-                            Try LiveLabs
-                        </a>
+            <header class="command-intro">
+                <div>
+                    <h1>OCI Observability &amp; Platform Command Center</h1>
+                    <p>Find deployed applications, follow their telemetry, and walk through OCI observability and operations scenarios.</p>
+                    <div class="command-actions">
+                        <a class="command-primary" href="#estate-directory">Explore the estate</a>
+                        <a href="#service-map">Open service map</a>
+                        <a href="#oci-use-cases">View OCI use cases</a>
                     </div>
                 </div>
-            </div>
+                <aside class="command-flow" aria-label="How telemetry moves through the estate">
+                    <h2>Telemetry paths</h2>
+                    <dl>
+                        <dt>Application signals</dt>
+                        <dd>CRM &amp; Shop <span aria-hidden="true">→</span> OCI APM &amp; OTel</dd>
+                        <dt>Agent traces</dt>
+                        <dd>Coordinator &amp; specialists <span aria-hidden="true">→</span> OraFuse</dd>
+                        <dt>Cloud events</dt>
+                        <dd>OCI logs &amp; alarms <span aria-hidden="true">→</span> ObserveAI</dd>
+                    </dl>
+                </aside>
+            </header>
 
-            <div class="module-header">
-                <div class="breadcrumb">
-                    <span class="breadcrumb-item">OCI Observability</span>
-                    <span class="breadcrumb-separator">/</span>
-                    <span class="breadcrumb-item current">Command Center</span>
+            <section class="estate" id="estate-directory" aria-labelledby="estate-title">
+                <h2 id="estate-title">Platform Estate &amp; Live Architecture Directory</h2>
+                <div class="estate-toolbar" hidden>
+                    <label class="estate-search-label" for="estate-search">Search projects and use cases
+                        <input id="estate-search" type="search" placeholder="Try OCI alarms, FOCUS, or OraFuse" autocomplete="off">
+                    </label>
+                    <label for="estate-category">Project category
+                        <select id="estate-category">
+                            <option value="">All categories</option>
+                            <option>Platform</option>
+                            <option>Observability</option>
+                            <option>FinOps</option>
+                            <option>Security</option>
+                            <option>Applications</option>
+                        </select>
+                    </label>
                 </div>
-                <h1 class="module-title">The Command Center</h1>
-                <p class="module-subtitle">Your unified view into the entire OCI Observability & Management Platform</p>
-            </div>
+                <p class="estate-status" id="estate-status" role="status" hidden></p>
+                <section class="estate-use-cases" aria-labelledby="estate-use-cases-title" hidden>
+                    <h3 id="estate-use-cases-title">Matching OCI use cases</h3>
+                    <ul id="estate-use-cases"></ul>
+                </section>
+                <p class="estate-empty" hidden>No matches. Try a different search or choose All categories.</p>
+                <div class="estate-grid">
+                    <article class="estate-card" id="estate-control-plane" data-estate-category="Platform">
+                        <p class="estate-category">Platform</p>
+                        <h3>Control Plane</h3>
+                        <p class="estate-summary">Provision demo environments and review access, inventory, and patch posture.</p>
+                        <div class="estate-links" aria-label="Control Plane destinations">
+                            <a href="https://cp.octodemo.cloud">Control Plane</a>
+                        </div>
+                        <details class="estate-details">
+                            <summary>Architecture &amp; demo</summary>
+                            <dl class="estate-knowledge">
+                                <dt>Architecture</dt>
+                                <dd>Provisioning tracks demo resources and GOAD lab sync. Vault Access provides Reveal and Copy controls. Remote Access links to Guacamole SSO. Inventory covers Caldera and implants, SBOM, and software and OS patching.</dd>
+                                <dt>Telemetry</dt>
+                                <dd>Resource inventory, sync state, software inventory, and patch status give operators a common view of each demo environment.</dd>
+                                <dt>Demo</dt>
+                                <dd>Open an existing demo environment and compare its provisioning, SBOM, and patch status.</dd>
+                            </dl>
+                        </details>
+                    </article>
+                    <article class="estate-card" id="estate-coordinator" data-estate-category="Platform">
+                        <p class="estate-category">Platform</p>
+                        <h3>OCI Coordinator</h3>
+                        <p class="estate-summary">Route OCI questions to cost, observability, and security specialists.</p>
+                        <div class="estate-links" aria-label="OCI Coordinator destinations">
+                            <a href="https://coordinator.octodemo.cloud">Coordinator</a>
+                        </div>
+                        <details class="estate-details">
+                            <summary>Architecture &amp; demo</summary>
+                            <dl class="estate-knowledge">
+                                <dt>Architecture</dt>
+                                <dd>The multi-agent AI orchestrator federates MCP servers and routes requests across Cost, Observability, and Security specialists with structured tool tracing.</dd>
+                                <dt>Telemetry</dt>
+                                <dd>Specialist and tool spans flow to OraFuse, where they can be inspected with the parent request trace.</dd>
+                                <dt>Demo</dt>
+                                <dd>Ask for a read-only summary of recent OCI alarms. Follow the specialist and MCP calls in the corresponding OraFuse trace.</dd>
+                            </dl>
+                        </details>
+                    </article>
+                    <article class="estate-card" id="estate-observeai" data-estate-category="Observability">
+                        <p class="estate-category">Observability</p>
+                        <h3>ObserveAI</h3>
+                        <p class="estate-summary">Investigate OCI alarms, logs, events, and costs in one operations cockpit.</p>
+                        <div class="estate-links" aria-label="ObserveAI destinations">
+                            <a href="https://observeai.octodemo.cloud">ObserveAI</a>
+                        </div>
+                        <details class="estate-details">
+                            <summary>Architecture &amp; demo</summary>
+                            <dl class="estate-knowledge">
+                                <dt>Architecture</dt>
+                                <dd>The autonomous OCI SOC and O&amp;M cockpit brings together Alarms, Usage and Costs, the Log Analytics OCL Explorer, Events Timeline, and Connection Globe. The Agent Drawer uses Coordinator federation.</dd>
+                                <dt>Telemetry</dt>
+                                <dd>OCI metrics, logs, events, and usage feed investigation views. Agent requests route through Coordinator and contribute traces to OraFuse.</dd>
+                                <dt>Demo</dt>
+                                <dd>Pick an existing alarm, align the Events Timeline and OCL Explorer to its time window, and summarize the evidence in the Agent Drawer.</dd>
+                            </dl>
+                        </details>
+                    </article>
+                    <article class="estate-card" id="estate-finops" data-estate-category="FinOps">
+                        <p class="estate-category">FinOps</p>
+                        <h3>OCI FinOps Agent</h3>
+                        <p class="estate-summary">Attribute cloud spend, investigate anomalies, and forecast budget exposure.</p>
+                        <div class="estate-links" aria-label="OCI FinOps Agent destinations">
+                            <a href="https://finops.octodemo.cloud">FinOps Agent</a>
+                        </div>
+                        <details class="estate-details">
+                            <summary>Architecture &amp; demo</summary>
+                            <dl class="estate-knowledge">
+                                <dt>Architecture</dt>
+                                <dd>The Durable Specialist Supervisor uses AgentRunWorker for background runs. FOCUS-normalized usage supports cost attribution, anomaly detection, and budget forecasting. OCI GenAI summarizes findings.</dd>
+                                <dt>Telemetry</dt>
+                                <dd>OCI usage and cost data feed FOCUS analysis and forecasts. Agent runs contribute traces to OraFuse.</dd>
+                                <dt>Demo</dt>
+                                <dd>Open an existing anomaly, inspect its FOCUS dimensions, and compare the affected service against the budget forecast.</dd>
+                            </dl>
+                        </details>
+                    </article>
+                    <article class="estate-card" id="estate-orafuse" data-estate-category="Observability">
+                        <p class="estate-category">Observability</p>
+                        <h3>OraFuse</h3>
+                        <p class="estate-summary">Inspect LLM and agent traces stored on Oracle Autonomous AI Database 26ai.</p>
+                        <div class="estate-links" aria-label="OraFuse destinations">
+                            <a href="https://orafuse.octodemo.cloud">OraFuse</a>
+                        </div>
+                        <details class="estate-details">
+                            <summary>Architecture &amp; demo</summary>
+                            <dl class="estate-knowledge">
+                                <dt>Architecture</dt>
+                                <dd>OraFuse adapts MIT-licensed Langfuse for Autonomous AI Database 26ai with ORAFUSE_RUNTIME_MODE=oracle. The Backend DB-gated workflow checks upstream compatibility against the Oracle runtime.</dd>
+                                <dt>Telemetry</dt>
+                                <dd>Coordinator, ObserveAI, FinOps, Guardian, and Shop contribute LLM and agent traces, including parent spans, tool calls, and model timing.</dd>
+                                <dt>Demo</dt>
+                                <dd>Find a Shop or Coordinator trace and compare model latency with tool latency in the span tree.</dd>
+                            </dl>
+                        </details>
+                    </article>
+                    <article class="estate-card" id="estate-compliance" data-estate-category="Security">
+                        <p class="estate-category">Security</p>
+                        <h3>OCI Compliance Evidence</h3>
+                        <p class="estate-summary">Collect OCI configuration evidence and map it to governance frameworks.</p>
+                        <div class="estate-links" aria-label="OCI Compliance Evidence destinations">
+                            <a href="https://compliance.octodemo.cloud">Compliance Evidence</a>
+                        </div>
+                        <details class="estate-details">
+                            <summary>Architecture &amp; demo</summary>
+                            <dl class="estate-knowledge">
+                                <dt>Architecture</dt>
+                                <dd>OKE Workload Identity authorizes collection from OCI. IDCS SSO authenticates users. The framework catalog covers Oracle CIS Foundations, EU AI Act, DORA, NIS2, GDPR, ISO 42001, and Sovereign Cloud.</dd>
+                                <dt>Telemetry</dt>
+                                <dd>OCI inventory and configuration observations become assessment evidence linked to controls and findings. Guardian can reference compliance findings alongside posture data.</dd>
+                                <dt>Demo</dt>
+                                <dd>Open an existing assessment, select a control, and review its evidence and recorded collection time.</dd>
+                            </dl>
+                        </details>
+                    </article>
+                    <article class="estate-card" id="estate-guardian" data-estate-category="Security">
+                        <p class="estate-category">Security</p>
+                        <h3>OCI Guardian</h3>
+                        <p class="estate-summary">Correlate cloud posture findings with resources in a unified CMDB.</p>
+                        <div class="estate-links" aria-label="OCI Guardian destinations">
+                            <a href="https://guardian.octodemo.cloud">Guardian</a>
+                        </div>
+                        <details class="estate-details">
+                            <summary>Architecture &amp; demo</summary>
+                            <dl class="estate-knowledge">
+                                <dt>Architecture</dt>
+                                <dd>Guardian stores its unified CMDB on Autonomous DB. It brings together Cloud Guard, Vulnerability Scanning Service (VSS), Data Safe, OS Management Hub (OSMH), CloudSploit, Compliance Evidence, and Threat Hunting.</dd>
+                                <dt>Telemetry</dt>
+                                <dd>Findings and inventory are associated with assets. Agent investigations contribute traces to OraFuse.</dd>
+                                <dt>Demo</dt>
+                                <dd>Open an existing finding and follow its linked asset, scan evidence, and remediation status.</dd>
+                            </dl>
+                        </details>
+                    </article>
+                    <article class="estate-card" id="estate-goad" data-estate-category="Security">
+                        <p class="estate-category">Security</p>
+                        <h3>Guacamole, GOAD &amp; MITRE Caldera</h3>
+                        <p class="estate-summary">Access the authorized identity lab and review recorded emulation telemetry.</p>
+                        <div class="estate-links" aria-label="Guacamole, GOAD &amp; MITRE Caldera destinations">
+                            <a href="https://guacamole.octodemo.cloud">Guacamole</a> <a href="https://caldera.octodemo.cloud">Caldera</a>
+                        </div>
+                        <details class="estate-details">
+                            <summary>Architecture &amp; demo</summary>
+                            <dl class="estate-knowledge">
+                                <dt>Architecture</dt>
+                                <dd>Guacamole provides an IDCS SSO bastion into Ludus GOAD Active Directory. The lab models sevenkingdoms.local, north.sevenkingdoms.local, and essos.local. MITRE Caldera serves as the adversary emulation console.</dd>
+                                <dt>Telemetry</dt>
+                                <dd>Lab identity and host events can be correlated with recorded Caldera activity for detection review.</dd>
+                                <dt>Demo</dt>
+                                <dd>Compare an existing emulation report with collected identity events and review which detections matched the timeline.</dd>
+                            </dl>
+                        </details>
+                    </article>
+                    <article class="estate-card" id="estate-pipeline" data-estate-category="Observability">
+                        <p class="estate-category">Observability</p>
+                        <h3>Observability Pipeline</h3>
+                        <p class="estate-summary">Follow service metrics, traces, LLM telemetry, and synthetic logs.</p>
+                        <div class="estate-links" aria-label="Observability Pipeline destinations">
+                            <a href="https://grafana.octodemo.cloud">Grafana</a> <a href="https://jaeger.octodemo.cloud">Jaeger</a> <a href="https://prometheus.octodemo.cloud">Prometheus</a> <a href="https://openlit.octodemo.cloud">OpenLIT</a> <a href="https://forge.octodemo.cloud">Logan Forge</a>
+                        </div>
+                        <details class="estate-details">
+                            <summary>Architecture &amp; demo</summary>
+                            <dl class="estate-knowledge">
+                                <dt>Architecture</dt>
+                                <dd>The OTel Collector routes signals from instrumented workloads. Prometheus stores metrics, Jaeger explores spans, OpenLIT presents GenAI telemetry, and Grafana provides 17 curated OCI and GenAI dashboards. Logan Forge generates synthetic logs.</dd>
+                                <dt>Telemetry</dt>
+                                <dd>Compare harvested metrics, distributed spans, GenAI observations, and synthetic log records by service and time window.</dd>
+                                <dt>Demo</dt>
+                                <dd>Pick a sample request in Jaeger and compare its service and timestamp against the corresponding Grafana view.</dd>
+                            </dl>
+                        </details>
+                    </article>
+                    <article class="estate-card" id="estate-crm" data-estate-category="Applications">
+                        <p class="estate-category">Applications</p>
+                        <h3>Enterprise CRM Portal</h3>
+                        <p class="estate-summary">Follow business transactions through an instrumented CRM and ERP workload.</p>
+                        <div class="estate-links" aria-label="Enterprise CRM Portal destinations">
+                            <a href="https://crm.octodemo.cloud">CRM Portal</a>
+                        </div>
+                        <details class="estate-details">
+                            <summary>Architecture &amp; demo</summary>
+                            <dl class="estate-knowledge">
+                                <dt>Architecture</dt>
+                                <dd>FastAPI serves the CRM and ERP workload, including File Manager, controlled chaos engineering scenarios, and security detection hooks. The CRM receives order updates from OCTO Drone Shop.</dd>
+                                <dt>Telemetry</dt>
+                                <dd>OCI APM RUM tracks browser timing. OpenTelemetry captures server spans, and the OCI Logging SDK sends application logs.</dd>
+                                <dt>Demo</dt>
+                                <dd>Review a completed transaction and compare its browser timing, server trace, and application logs.</dd>
+                            </dl>
+                        </details>
+                    </article>
+                    <article class="estate-card" id="estate-shop" data-estate-category="Applications">
+                        <p class="estate-category">Applications</p>
+                        <h3>OCTO Drone Shop</h3>
+                        <p class="estate-summary">Explore the e-commerce catalog and trace a Drone Advisor conversation.</p>
+                        <div class="estate-links" aria-label="OCTO Drone Shop destinations">
+                            <a href="https://shop.octodemo.cloud">Drone Shop</a>
+                        </div>
+                        <details class="estate-details">
+                            <summary>Architecture &amp; demo</summary>
+                            <dl class="estate-knowledge">
+                                <dt>Architecture</dt>
+                                <dd>The storefront and Drone Advisor use an ATP or Postgres catalog. Order updates sync to the Enterprise CRM Portal.</dd>
+                                <dt>Telemetry</dt>
+                                <dd>OCI APM and OpenTelemetry capture application behavior. Langfuse-compatible OraFuse tracing records Drone Advisor sessions.</dd>
+                                <dt>Demo</dt>
+                                <dd>Ask the Drone Advisor a catalog question and inspect its model and catalog lookup spans in OraFuse.</dd>
+                            </dl>
+                        </details>
+                    </article>
+                    <article class="estate-card" id="estate-security-lab" data-estate-category="Security">
+                        <p class="estate-category">Security</p>
+                        <h3>Seven Kingdoms Security Lab</h3>
+                        <p class="estate-summary">Explore detection coverage using the Game of Thrones-themed training lab.</p>
+                        <div class="estate-links" aria-label="Seven Kingdoms Security Lab destinations">
+                            <a href="/vulnerable">Security Lab</a>
+                        </div>
+                        <details class="estate-details">
+                            <summary>Architecture &amp; demo</summary>
+                            <dl class="estate-knowledge">
+                                <dt>Architecture</dt>
+                                <dd>The vulnerable training app groups 48+ OWASP and MITRE trace and detection generators. GOAD AD provides the lab identity context.</dd>
+                                <dt>Telemetry</dt>
+                                <dd>OCI APM carries security spans and request context for correlation with lab logs and detection evidence.</dd>
+                                <dt>Demo</dt>
+                                <dd>Choose an existing detection record and compare its OWASP category, MITRE mapping, and linked OCI APM trace.</dd>
+                            </dl>
+                        </details>
+                    </article>
+                </div>
 
+                <dialog class="estate-dialog" id="estate-dialog" aria-labelledby="estate-dialog-title">
+                    <div class="estate-dialog-header">
+                        <h2 id="estate-dialog-title"></h2>
+                        <form method="dialog"><button type="submit" autofocus>Close</button></form>
+                    </div>
+                    <div id="estate-dialog-content"></div>
+                </dialog>
+            </section>
+
+            <header class="command-section-header" id="service-map">
+                <h2>OCI service map</h2>
+                <p>Explore service relationships. Select a service to open its module.</p>
+            </header>
+
+            <div class="mindmap-scroll" tabindex="0" role="region" aria-label="Scrollable OCI service map">
             <div class="mindmap-container" id="mindmapContainer">
                 <div class="mindmap-controls">
                     <button class="mindmap-btn" id="resetPositions" title="Reset to default positions">
@@ -541,55 +795,6 @@
                     <svg class="connection-lines" id="connectionLines"></svg>
                 </div>
             </div>
-
-            <!-- Quick Stats -->
-            <div class="quick-stats">
-                <div class="stat-card">
-                    <div class="stat-icon monitoring">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
-                        </svg>
-                    </div>
-                    <div class="stat-content">
-                        <span class="stat-value">2.4M</span>
-                        <span class="stat-label">Metrics/min</span>
-                    </div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon logs">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                            <path d="M14 2v6h6"/>
-                        </svg>
-                    </div>
-                    <div class="stat-content">
-                        <span class="stat-value">847 GB</span>
-                        <span class="stat-label">Logs Analyzed</span>
-                    </div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon apm">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="12" cy="12" r="10"/>
-                            <path d="M12 6v6l4 2"/>
-                        </svg>
-                    </div>
-                    <div class="stat-content">
-                        <span class="stat-value">156ms</span>
-                        <span class="stat-label">Avg Response</span>
-                    </div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon security">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                        </svg>
-                    </div>
-                    <div class="stat-content">
-                        <span class="stat-value">99.7%</span>
-                        <span class="stat-label">Security Score</span>
-                    </div>
-                </div>
             </div>
 
             <!-- Services Overview -->
@@ -1284,7 +1489,7 @@
                     </svg>
                 </div>
                 <div>
-                    <h2 class="section-title">End-to-End Workflow Use Cases</h2>
+                    <h2 class="section-title" id="oci-use-cases">End-to-End Workflow Use Cases</h2>
                     <p class="section-subtitle">Real-world scenarios showcasing how OCI Observability services work together</p>
                 </div>
             </div>
@@ -3745,7 +3950,7 @@
             <!-- Distributed Tracing -->
             <div class="tracing-container">
                 <h3>Distributed Tracing - Transaction Waterfall</h3>
-                <div class="trace-waterfall" id="traceWaterfall">
+                <div class="trace-waterfall" id="traceWaterfall" tabindex="0" role="region" aria-label="Distributed trace waterfall">
                     <div class="waterfall-header">
                         <span class="header-service">Service</span>
                         <span class="header-timeline">
@@ -4305,6 +4510,7 @@
                     </div>
                 </div>
 
+                <div class="sql-table-scroll" tabindex="0" role="region" aria-label="Top SQL statements">
                 <table class="top-sql-table">
                     <thead>
                         <tr>
@@ -4351,6 +4557,7 @@
                         </tr>
                     </tbody>
                 </table>
+                </div>
             </div>
 
             <!-- Exadata Insights Section -->
@@ -5140,7 +5347,7 @@
         <script>document.addEventListener('DOMContentLoaded', () => window.SevenKingdoms && window.SevenKingdoms.init());</script>
     </main>
 
-    <script src="/static/seven_kingdoms.js"></script>
+    <script src="/static/seven_kingdoms.js" defer></script>
     <script src="/static/observability.js" defer></script>
 </body>
 </html>

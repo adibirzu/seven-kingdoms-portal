@@ -43,7 +43,8 @@
         initCounters();
         initTheme();
         initTierToggle();
-        /* Platform initialized */
+        initEstateDirectory();
+        initMobileNavigation();
     }
 
     // ============================================
@@ -52,8 +53,7 @@
     function initTheme() {
         // Apply saved theme on load
         const savedTheme = localStorage.getItem('oci-theme') || 'dark';
-        state.theme = savedTheme;
-        applyTheme(savedTheme);
+        setTheme(savedTheme);
 
         // Bind theme options
         const themeOptions = document.getElementById('themeOptions');
@@ -82,7 +82,9 @@
         const themeOptions = document.getElementById('themeOptions');
         if (themeOptions) {
             themeOptions.querySelectorAll('.theme-option').forEach(opt => {
-                opt.classList.toggle('active', opt.dataset.theme === theme);
+                const selected = opt.dataset.theme === theme;
+                opt.classList.toggle('active', selected);
+                opt.setAttribute('aria-pressed', selected);
             });
         }
     }
@@ -120,7 +122,9 @@
         // Update toggle UI
         tierToggle.dataset.value = savedTier;
         tierToggle.querySelectorAll('.toggle-option').forEach(opt => {
-            opt.classList.toggle('active', opt.dataset.value === savedTier);
+            const selected = opt.dataset.value === savedTier;
+            opt.classList.toggle('active', selected);
+            opt.setAttribute('aria-pressed', selected);
         });
 
         // Bind events
@@ -142,7 +146,9 @@
         if (tierToggle) {
             tierToggle.dataset.value = tier;
             tierToggle.querySelectorAll('.toggle-option').forEach(opt => {
-                opt.classList.toggle('active', opt.dataset.value === tier);
+                const selected = opt.dataset.value === tier;
+                opt.classList.toggle('active', selected);
+                opt.setAttribute('aria-pressed', selected);
             });
         }
     }
@@ -194,6 +200,12 @@
         // Navigation
         elements.navItems.forEach(item => {
             item.addEventListener('click', handleNavClick);
+            item.addEventListener('keydown', event => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    item.click();
+                }
+            });
         });
 
         // Use Case Tabs
@@ -266,8 +278,12 @@
         if (module === state.currentModule) return;
 
         // Update nav state
-        elements.navItems.forEach(nav => nav.classList.remove('active'));
+        elements.navItems.forEach(nav => {
+            nav.classList.remove('active');
+            nav.removeAttribute('aria-current');
+        });
         item.classList.add('active');
+        item.setAttribute('aria-current', 'true');
 
         // Update module visibility
         elements.modules.forEach(mod => mod.classList.remove('active'));
@@ -279,15 +295,128 @@
         state.currentModule = module;
 
         // Scroll to top of main content
-        const mainContent = document.querySelector('.main-content');
-        if (mainContent) {
-            mainContent.scrollTo({ top: 0, behavior: 'smooth' });
-        }
+        window.scrollTo({ top: 0 });
 
         // Re-draw connections if returning to home
         if (module === 'home') {
             setTimeout(initMindmapConnections, 100);
         }
+    }
+
+    function initMobileNavigation() {
+        const menu = document.getElementById('mobile-menu');
+        const sidebar = document.getElementById('primary-navigation');
+        const directory = sidebar?.querySelector('.sidebar-directory');
+        if (!menu || !sidebar || !directory) return;
+
+        function setOpen(open) {
+            sidebar.classList.toggle('is-open', open);
+            menu.setAttribute('aria-expanded', open);
+        }
+
+        menu.addEventListener('click', () => {
+            const open = !sidebar.classList.contains('is-open');
+            setOpen(open);
+            if (open) directory.focus();
+        });
+        document.addEventListener('click', event => {
+            if (!sidebar.classList.contains('is-open')) return;
+            if (sidebar.contains(event.target) || menu.contains(event.target)) return;
+            setOpen(false);
+        });
+        sidebar.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && sidebar.classList.contains('is-open')) {
+                setOpen(false);
+                menu.focus();
+            }
+        });
+        sidebar.addEventListener('click', event => {
+            if (!event.target.closest('.nav-item, .sidebar-directory')) return;
+            if (!sidebar.classList.contains('is-open')) return;
+            setOpen(false);
+            document.getElementById('command-main').focus({ preventScroll: true });
+        });
+        directory.addEventListener('click', () => {
+            if (state.currentModule !== 'home') {
+                sidebar.querySelector('[data-module="home"]').click();
+            }
+        });
+    }
+
+    function initEstateDirectory() {
+        const directory = document.getElementById('estate-directory');
+        const search = document.getElementById('estate-search');
+        const category = document.getElementById('estate-category');
+        const status = document.getElementById('estate-status');
+        const empty = directory?.querySelector('.estate-empty');
+        const caseSection = directory?.querySelector('.estate-use-cases');
+        const caseList = document.getElementById('estate-use-cases');
+        const dialog = document.getElementById('estate-dialog');
+        const dialogTitle = document.getElementById('estate-dialog-title');
+        const dialogContent = document.getElementById('estate-dialog-content');
+        if (!directory || !search || !category || !status || !empty || !caseSection || !caseList || !dialog || !dialogTitle || !dialogContent) return;
+        let dialogTrigger;
+
+        const cards = Array.from(directory.querySelectorAll('.estate-card'), element => {
+            const hosts = Array.from(element.querySelectorAll('.estate-links a'), link => link.hostname);
+            const title = element.querySelector('h3');
+            const details = element.querySelector('details');
+            if (typeof dialog.showModal === 'function') {
+                const trigger = details.querySelector('summary');
+                trigger.setAttribute('aria-haspopup', 'dialog');
+                trigger.addEventListener('click', event => {
+                    event.preventDefault();
+                    dialogTrigger = trigger;
+                    dialogTitle.textContent = title.textContent;
+                    dialogContent.replaceChildren(details.querySelector('.estate-knowledge').cloneNode(true));
+                    dialog.showModal();
+                });
+            }
+            return { element, terms: `${element.textContent} ${hosts.join(' ')}`.toLowerCase() };
+        });
+        dialog.addEventListener('close', () => dialogTrigger?.focus());
+        dialog.addEventListener('click', event => {
+            if (event.target === dialog) dialog.close();
+        });
+
+        const useCases = Array.from(document.querySelectorAll('#module-home .workflow-card'))
+            .flatMap((card, index) => {
+                const heading = card.querySelector('.workflow-title');
+                if (!heading) return [];
+                heading.id ||= `oci-use-case-${index + 1}`;
+                heading.tabIndex = -1;
+                const link = document.createElement('a');
+                link.href = `#${heading.id}`;
+                link.textContent = heading.textContent;
+                link.addEventListener('click', () => heading.focus({ preventScroll: true }));
+                const item = document.createElement('li');
+                item.append(link);
+                return [{ item, terms: card.textContent.toLowerCase() }];
+            });
+
+        function filterDirectory() {
+            const words = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+            const matches = text => words.every(word => text.includes(word));
+            let projectCount = 0;
+            for (const { element, terms } of cards) {
+                const inCategory = !category.value || element.dataset.estateCategory === category.value;
+                element.hidden = !(inCategory && matches(terms));
+                if (!element.hidden) projectCount++;
+            }
+            const matchingCases = words.length && !category.value ? useCases.filter(item => matches(item.terms)) : [];
+            caseList.replaceChildren(...matchingCases.map(item => item.item));
+            caseSection.hidden = !matchingCases.length;
+            empty.hidden = projectCount > 0 || matchingCases.length > 0;
+            const projects = `${projectCount} ${projectCount === 1 ? 'project' : 'projects'}`;
+            const scenarios = `${matchingCases.length} ${matchingCases.length === 1 ? 'use case' : 'use cases'}`;
+            status.textContent = words.length && !category.value ? `${projects}, ${scenarios}` : projects;
+        }
+
+        directory.querySelector('.estate-toolbar').hidden = false;
+        status.hidden = false;
+        search.addEventListener('input', filterDirectory);
+        category.addEventListener('change', filterDirectory);
+        filterDirectory();
     }
 
     function handlePillarClick(e) {
@@ -343,8 +472,11 @@
 
         // Update toggle state
         const options = elements.cloudGuardToggle.querySelectorAll('.toggle-option');
-        options.forEach(opt => opt.classList.remove('active'));
-        option.classList.add('active');
+        options.forEach(opt => {
+            const selected = opt === option;
+            opt.classList.toggle('active', selected);
+            opt.setAttribute('aria-pressed', selected);
+        });
 
         // Update slider position
         elements.cloudGuardToggle.dataset.value = value;

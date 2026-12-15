@@ -21,18 +21,19 @@
   <div class="login-container">
     <div style="text-align:center;font-size:2.5rem;margin-bottom:8px">&#9876;</div>
     <h2>Seven Kingdoms Portal</h2>
-    <p class="subtitle">OCI Vulnerable Application for Detection Engineering</p>
+    <p class="subtitle">OCI detection engineering lab</p>
+    <p><a class="back-link" href="/#estate-directory">Back to the estate directory</a></p>
 
     <div class="form-group">
-      <label>Username</label>
+      <label for="login-user">Username</label>
       <input type="text" id="login-user" placeholder="jon.snow" autocomplete="off">
     </div>
     <div class="form-group">
-      <label>Password</label>
+      <label for="login-pass">Password</label>
       <input type="password" id="login-pass" placeholder="Enter password" autocomplete="off">
     </div>
     <div class="form-group">
-      <label>Domain (optional - for GOAD AD auth)</label>
+      <label for="login-domain">GOAD AD domain (optional)</label>
       <select id="login-domain">
         <option value="">Local Authentication</option>
         <option value="sevenkingdoms.local">sevenkingdoms.local (Kingslanding)</option>
@@ -43,15 +44,6 @@
     <button class="btn btn-primary" onclick="doLogin()">Sign In</button>
     <div id="login-error" style="color:var(--error);font-size:0.8rem;margin-top:10px;display:none"></div>
 
-    <div class="login-hints">
-      <strong>Default Credentials:</strong><br>
-      <code>admin</code> / <code>admin</code> (superadmin)<br>
-      <code>jon.snow</code> / <code>ghost123</code><br>
-      <code>daenerys.targaryen</code> / <code>dracarys</code> (admin)<br>
-      <code>tyrion.lannister</code> / <code>wine4ever</code><br>
-      <code>arya.stark</code> / <code>needle</code><br>
-      <small style="color:var(--text-muted)">Hint: Try registering with <code>role=admin</code> in the body (A04: Mass Assignment)</small>
-    </div>
   </div>
 </div>
 
@@ -60,7 +52,7 @@
 
   <!-- Top Navigation -->
   <div class="topnav">
-    <a href="/vulnerable" class="back-link">&larr; Observability</a>
+    <a href="/#estate-directory" class="back-link">Estate directory</a>
     <a href="/portal/" class="logo"><span class="crown">&#9876;</span> Seven Kingdoms</a>
     <nav>
       <a href="#" class="active" data-tab="dashboard">Dashboard</a>
