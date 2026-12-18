@@ -11,6 +11,7 @@ import json
 import logging
 import os
 import random
+import re
 import subprocess
 import time
 from datetime import datetime, timezone
@@ -285,7 +286,9 @@ async def add_process_time_header(request: Request, call_next):
 
 @app.get("/health")
 def health() -> dict:
+    commit = os.getenv("SOURCE_COMMIT", "")
     return {
+        "source_commit": commit if re.fullmatch(r"[0-9a-fA-F]{40}", commit) else None,
         "status": "healthy",
         "timestamp": time.time(),
         "version": "4.0.0-CALDERA-ENHANCED",
@@ -293,23 +296,46 @@ def health() -> dict:
         "runtime": _app_runtime,
         "service_name": _service_name,
         "apm": _apm_active,
-        "static_dir": str(STATIC_DIR),
         "html_exists": (STATIC_DIR / "observability.html").exists()
     }
 
 @app.get("/ready")
-def ready() -> dict:
-    """Readiness probe — checks dependencies are reachable."""
-    checks = {"app": True}
-    # OCI clients initialized?
-    checks["oci_auth"] = backend.config is not None or backend.signer is not None
-    # APM configured?
-    checks["apm"] = bool(os.getenv("OCI_APM_ENDPOINT"))
-    all_ok = checks["app"]  # App itself is always the gate
+def ready() -> JSONResponse:
+    app_ready = (STATIC_DIR / "observability.html").is_file()
+    checks = {
+        "app": app_ready,
+        "oci_auth": backend.config is not None or backend.signer is not None,
+        "apm": bool(os.getenv("OCI_APM_ENDPOINT")),
+    }
     return JSONResponse(
-        content={"ready": all_ok, "checks": checks},
-        status_code=200 if all_ok else 503,
+        content={
+            "status": "ready" if app_ready else "not_ready",
+            "ready": app_ready,
+            "checks": checks,
+            "reasons": [] if app_ready else ["portal_page_unavailable"],
+        },
+        status_code=200 if app_ready else 503,
     )
+
+
+@app.get("/api/session")
+async def portal_session(request: Request) -> JSONResponse:
+    auth_url = os.getenv("PORTAL_SESSION_AUTH_URL")
+    cookie = request.headers.get("cookie")
+    authenticated = False
+    if auth_url and cookie:
+        try:
+            async with httpx.AsyncClient(timeout=3.0, trust_env=False) as client:
+                session = await client.get(auth_url, headers={"Cookie": cookie})
+            authenticated = session.status_code == 202
+        except (httpx.HTTPError, httpx.InvalidURL):
+            pass
+    return JSONResponse(
+        content={"authenticated": authenticated},
+        status_code=200 if authenticated else 401,
+        headers={"Cache-Control": "no-store"},
+    )
+
 
 @app.get("/", response_class=HTMLResponse)
 def index() -> str:

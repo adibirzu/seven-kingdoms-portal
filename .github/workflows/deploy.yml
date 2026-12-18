@@ -134,7 +134,7 @@ jobs:
           IMAGE="${{ secrets.OCI_REGION }}.ocir.io/${{ secrets.OCI_NAMESPACE }}/seven-kingdoms-portal:${GITHUB_SHA::8}"
           IMAGE_LATEST="${{ secrets.OCI_REGION }}.ocir.io/${{ secrets.OCI_NAMESPACE }}/seven-kingdoms-portal:latest"
 
-          docker build -f deploy/docker/Dockerfile -t "$IMAGE" -t "$IMAGE_LATEST" .
+          docker build --build-arg "SOURCE_COMMIT=$GITHUB_SHA" -f deploy/docker/Dockerfile -t "$IMAGE" -t "$IMAGE_LATEST" .
           docker push "$IMAGE"
           docker push "$IMAGE_LATEST"
 

@@ -164,3 +164,56 @@ def test_static_assets_links_and_inline_secret_patterns(client):
             r"""\b(?:password|api[_-]?key|data[_-]?key|token|secret)\s*[:=]\s*['"][^'"]{8,}['"]""",
             source, re.I,
         ), name
+
+
+def test_go_live_readiness(client):
+    response = client.get("/ready")
+    assert response.status_code == 200
+    assert response.json()["status"] == "ready"
+
+
+def test_go_live_readiness_when_page_missing(client, monkeypatch, tmp_path):
+    from server import main
+
+    monkeypatch.setattr(main, "STATIC_DIR", tmp_path)
+    response = client.get("/ready")
+    assert response.status_code == 503
+    assert response.json()["status"] == "not_ready"
+    assert response.json()["reasons"] == ["portal_page_unavailable"]
+    assert str(tmp_path) not in response.text
+
+
+@pytest.mark.parametrize("source_commit", [None, "invalid", "0123456789abcdef" * 2 + "01234567"])
+def test_go_live_source_identity(client, monkeypatch, source_commit):
+    if source_commit is None:
+        monkeypatch.delenv("SOURCE_COMMIT", raising=False)
+    else:
+        monkeypatch.setenv("SOURCE_COMMIT", source_commit)
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json()["source_commit"] == (None if source_commit == "invalid" else source_commit)
+
+
+def test_go_live_anonymous_session(client):
+    response = client.get("/api/session", headers={"X-Auth-Request-Email": "synthetic@example.invalid"})
+    assert response.status_code == 401
+    assert response.json() == {"authenticated": False}
+    assert response.headers["cache-control"] == "no-store"
+
+
+@pytest.mark.parametrize("auth_status", [202, 401, 302])
+def test_go_live_session_validates_proxy_response(client, monkeypatch, auth_status):
+    from unittest.mock import AsyncMock
+
+    import httpx
+
+    auth_url = "https://sso.example.invalid/oauth2/auth"
+    monkeypatch.setenv("PORTAL_SESSION_AUTH_URL", auth_url)
+    verify = AsyncMock(return_value=httpx.Response(auth_status, headers={"X-Auth-Request-User": "synthetic-user"}))
+    monkeypatch.setattr(httpx.AsyncClient, "get", verify)
+
+    response = client.get("/api/session", headers={"Cookie": "session=synthetic", "X-Auth-Request-User": "ignored"})
+    assert response.status_code == (200 if auth_status == 202 else 401)
+    assert response.json() == {"authenticated": auth_status == 202}
+    assert response.headers["cache-control"] == "no-store"
+    verify.assert_awaited_once_with(auth_url, headers={"Cookie": "session=synthetic"})

@@ -280,7 +280,8 @@ Internet → WAF → Load Balancer (public subnet) → App VM (private subnet, p
 | Endpoint | Purpose |
 |----------|---------|
 | `/health` | Liveness probe — runtime, service name, APM status |
-| `/ready` | Readiness probe — dependency checks |
+| `/ready` | Readiness with JSON status and reasons when unavailable |
+| `/api/session` | Browser SSO session status. Returns JSON 401 for anonymous requests. |
 | `/portal/` | Seven Kingdoms Portal UI (Dashboard, Learn, Detections, Shop) |
 | `/portal/api/detection-rules` | Detection rules API (38 rules) |
 | `/portal/api/score-board` | CTF score board (hidden discovery challenge) |
@@ -310,6 +311,7 @@ See [`.env.local.example`](.env.local.example) for the full list. Key variables:
 | `APP_RUNTIME` | Deployment runtime (`vm`, `oke`, `docker`) | `unknown` |
 | `APP_SERVICE_NAME` | Override APM service name | `seven-kingdoms-portal-{APP_RUNTIME}` |
 | `ENVIRONMENT` | Runtime environment | `development` |
+| `PORTAL_SESSION_AUTH_URL` | Trusted oauth2-proxy `/oauth2/auth` endpoint for browser session checks | — |
 | `OCI_AUTH_MODE` | OCI SDK auth method | `instance_principal` |
 | `OCI_APM_ENDPOINT` | APM domain base URL | — |
 | `OCI_APM_PRIVATE_DATAKEY` | APM private data key for OTLP auth | — |
