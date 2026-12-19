@@ -1,8 +1,6 @@
 name: Deploy Seven Kingdoms Portal
 
 on:
-  push:
-    branches: [ main ]
   workflow_dispatch:
     inputs:
       deploy_mode:
@@ -21,9 +19,8 @@ jobs:
     name: Deploy to VM
     runs-on: ubuntu-latest
     if: >-
-      github.event_name == 'push' ||
-      github.event.inputs.deploy_mode == 'vm' ||
-      github.event.inputs.deploy_mode == 'both'
+      github.event_name == 'workflow_dispatch' &&
+      (inputs.deploy_mode == 'vm' || inputs.deploy_mode == 'both')
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -64,9 +61,8 @@ jobs:
     name: Deploy to OKE
     runs-on: ubuntu-latest
     if: >-
-      github.event_name == 'push' ||
-      github.event.inputs.deploy_mode == 'oke' ||
-      github.event.inputs.deploy_mode == 'both'
+      github.event_name == 'workflow_dispatch' &&
+      (inputs.deploy_mode == 'oke' || inputs.deploy_mode == 'both')
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -134,7 +130,7 @@ jobs:
           IMAGE="${{ secrets.OCI_REGION }}.ocir.io/${{ secrets.OCI_NAMESPACE }}/seven-kingdoms-portal:${GITHUB_SHA::8}"
           IMAGE_LATEST="${{ secrets.OCI_REGION }}.ocir.io/${{ secrets.OCI_NAMESPACE }}/seven-kingdoms-portal:latest"
 
-          docker build -f deploy/docker/Dockerfile -t "$IMAGE" -t "$IMAGE_LATEST" .
+          docker build --build-arg "SOURCE_COMMIT=$GITHUB_SHA" -f deploy/docker/Dockerfile -t "$IMAGE" -t "$IMAGE_LATEST" .
           docker push "$IMAGE"
           docker push "$IMAGE_LATEST"
 

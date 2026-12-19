@@ -21,6 +21,10 @@ RUN pip install --no-cache-dir --user -r requirements.txt
 # Stage 2: Production stage
 FROM python:3.11-slim AS production
 
+ARG SOURCE_COMMIT=
+LABEL org.opencontainers.image.revision=${SOURCE_COMMIT}
+ENV SOURCE_COMMIT=${SOURCE_COMMIT}
+
 # Create non-root user
 RUN groupadd -r appgroup && useradd -r -g appgroup -d /home/appuser -m appuser
 
