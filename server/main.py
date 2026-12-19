@@ -318,16 +318,48 @@ def ready() -> JSONResponse:
     )
 
 
+def _portal_session_cookie(request: Request) -> str:
+    name = os.getenv("PORTAL_SESSION_COOKIE_NAME", "_oauth2_proxy")
+    if name == "portal_session" or not re.fullmatch(r"[a-zA-Z0-9_.-]+", name):
+        return ""
+    allowed_name = re.compile(rf"{re.escape(name)}(?:_[0-9]+)?")
+    cookies = []
+    for header in request.headers.getlist("cookie"):
+        for field in header.split(";"):
+            key, separator, value = field.strip().partition("=")
+            if separator and allowed_name.fullmatch(key) and re.fullmatch(r"[!-~]+", value):
+                cookies.append(f"{key}={value}")
+    return "; ".join(cookies)
+
+
+def _trusted_session_auth_url(url: httpx.URL) -> bool:
+    if not url.host or url.userinfo:
+        return False
+    if url.scheme == "https":
+        return True
+    return (
+        url.scheme == "http"
+        and url.path == "/oauth2/auth"
+        and not url.query
+        and not url.fragment
+        and re.fullmatch(
+            r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.svc\.cluster\.local",
+            url.host,
+        ) is not None
+    )
+
+
 @app.get("/api/session")
 async def portal_session(request: Request) -> JSONResponse:
     auth_url = os.getenv("PORTAL_SESSION_AUTH_URL")
-    cookie = request.headers.get("cookie")
+    cookie = _portal_session_cookie(request)
     authenticated = False
     if auth_url and cookie:
         try:
-            async with httpx.AsyncClient(timeout=3.0, trust_env=False) as client:
-                session = await client.get(auth_url, headers={"Cookie": cookie})
-            authenticated = session.status_code == 202
+            if _trusted_session_auth_url(httpx.URL(auth_url)):
+                async with httpx.AsyncClient(timeout=3.0, trust_env=False, follow_redirects=False) as client:
+                    session = await client.get(auth_url, headers={"Cookie": cookie})
+                authenticated = session.status_code == 202
         except (httpx.HTTPError, httpx.InvalidURL):
             pass
     return JSONResponse(

@@ -64,6 +64,7 @@ def client(monkeypatch, tmp_path):
         "OCI_AUTH_MODE", "OCI_RESOURCE_PRINCIPAL_VERSION", "OCI_LOG_OCID",
         "OCI_COMPARTMENT_OCID", "OCI_APM_ENDPOINT", "OCI_APM_PUBLIC_DATAKEY",
         "OCI_APM_PRIVATE_DATAKEY", "OCI_KEY_FILE", "OCI_KEY_CONTENT",
+        "PORTAL_SESSION_AUTH_URL", "PORTAL_SESSION_COOKIE_NAME",
     ):
         monkeypatch.delenv(name, raising=False)
 
@@ -212,8 +213,63 @@ def test_go_live_session_validates_proxy_response(client, monkeypatch, auth_stat
     verify = AsyncMock(return_value=httpx.Response(auth_status, headers={"X-Auth-Request-User": "synthetic-user"}))
     monkeypatch.setattr(httpx.AsyncClient, "get", verify)
 
-    response = client.get("/api/session", headers={"Cookie": "session=synthetic", "X-Auth-Request-User": "ignored"})
+    response = client.get("/api/session", headers={"Cookie": "_oauth2_proxy=synthetic", "X-Auth-Request-User": "ignored"})
     assert response.status_code == (200 if auth_status == 202 else 401)
     assert response.json() == {"authenticated": auth_status == 202}
     assert response.headers["cache-control"] == "no-store"
-    verify.assert_awaited_once_with(auth_url, headers={"Cookie": "session=synthetic"})
+    verify.assert_awaited_once_with(auth_url, headers={"Cookie": "_oauth2_proxy=synthetic"})
+
+
+
+def test_go_live_session_forwards_only_configured_cookie_and_chunks(client, monkeypatch):
+    from unittest.mock import AsyncMock
+
+    import httpx
+
+    auth_url = "https://sso.example.invalid/oauth2/auth"
+    monkeypatch.setenv("PORTAL_SESSION_AUTH_URL", auth_url)
+    monkeypatch.setenv("PORTAL_SESSION_COOKIE_NAME", "test_sso")
+    verify = AsyncMock(return_value=httpx.Response(202))
+    monkeypatch.setattr(httpx.AsyncClient, "get", verify)
+
+    response = client.get("/api/session", headers={"Cookie": (
+        "test_sso_0=part0; portal_session=local; test_sso_1=part1; "
+        "test_sso_csrf=csrf; _oauth2_proxy=other"
+    )})
+
+    assert response.status_code == 200
+    verify.assert_awaited_once_with(auth_url, headers={"Cookie": "test_sso_0=part0; test_sso_1=part1"})
+
+
+@pytest.mark.parametrize(("auth_url", "cookie", "expected"), [
+    ("http://sso.example.invalid/oauth2/auth", "_oauth2_proxy=valid", 401),
+    ("http://sso.sandbox.svc.cluster.local.example.invalid/oauth2/auth", "_oauth2_proxy=valid", 401),
+    ("http://user@sso.sandbox.svc.cluster.local/oauth2/auth", "_oauth2_proxy=valid", 401),
+    ("http://sso.sandbox.svc.cluster.local:4180/oauth2/auth", "_oauth2_proxy=valid", 200),
+    ("https://sso.example.invalid/oauth2/auth", "portal_session=local", 401),
+    ("https://sso.example.invalid/oauth2/auth", b"_oauth2_proxy=\xe9", 401),
+])
+def test_go_live_session_requires_trusted_endpoint_and_session_cookie(client, monkeypatch, auth_url, cookie, expected):
+    from unittest.mock import AsyncMock
+
+    import httpx
+
+    monkeypatch.setenv("PORTAL_SESSION_AUTH_URL", auth_url)
+    monkeypatch.delenv("PORTAL_SESSION_COOKIE_NAME", raising=False)
+    verify = AsyncMock(return_value=httpx.Response(202))
+    monkeypatch.setattr(httpx.AsyncClient, "get", verify)
+    response = client.get("/api/session", headers={"Cookie": cookie})
+    assert response.status_code == expected
+    assert verify.await_count == (1 if expected == 200 else 0)
+
+
+def test_go_live_deployment_is_dispatch_only():
+    import yaml
+
+    path = ROOT / ".github/workflows/deploy.yml"
+    workflow = yaml.load(path.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+    assert set(workflow["on"]) == {"workflow_dispatch"}
+    for mode in ("vm", "oke"):
+        condition = workflow["jobs"][f"deploy-{mode}"]["if"]
+        assert "github.event_name == 'workflow_dispatch'" in condition
+        assert "github.event_name == 'push'" not in condition

@@ -311,11 +311,22 @@ See [`.env.local.example`](.env.local.example) for the full list. Key variables:
 | `APP_RUNTIME` | Deployment runtime (`vm`, `oke`, `docker`) | `unknown` |
 | `APP_SERVICE_NAME` | Override APM service name | `seven-kingdoms-portal-{APP_RUNTIME}` |
 | `ENVIRONMENT` | Runtime environment | `development` |
-| `PORTAL_SESSION_AUTH_URL` | Trusted oauth2-proxy `/oauth2/auth` endpoint for browser session checks | — |
+| `PORTAL_SESSION_AUTH_URL` | Trusted OAuth2 Proxy auth URL. Use HTTPS. Plain HTTP is accepted only for an explicitly configured `<service>.<namespace>.svc.cluster.local` endpoint at `/oauth2/auth` on the same trusted Kubernetes cluster. | — |
+| `PORTAL_SESSION_COOKIE_NAME` | OAuth2 Proxy session cookie name. Set it to the proxy's `--cookie-name` if customized. The verifier receives this cookie and its numbered chunks. | `_oauth2_proxy` |
 | `OCI_AUTH_MODE` | OCI SDK auth method | `instance_principal` |
 | `OCI_APM_ENDPOINT` | APM domain base URL | — |
 | `OCI_APM_PRIVATE_DATAKEY` | APM private data key for OTLP auth | — |
 | `PORTAL_JWT_SECRET` | JWT signing secret | random |
+
+
+### Manual deployment workflow
+
+Run **Deploy Seven Kingdoms Portal** from GitHub Actions and select the intended target with `deploy_mode`. A push or merge to main does not deploy.
+
+- VM target references use `BASTION_IP`, `INSTANCE_IP` and `SSH_PRIVATE_KEY`.
+- OKE target and registry references use `OKE_CLUSTER_ID`, `OCI_REGION`, `OCI_NAMESPACE`, `OCIR_USERNAME` and `OCI_AUTH_TOKEN`. The OCI CLI uses `OCI_TENANCY_OCID`, `OCI_USER_OCID`, `OCI_FINGERPRINT` and `OCI_PRIVATE_KEY`.
+
+Verify the selected destination and permitted cluster egress to the configured auth URL before dispatching.
 
 ## Detection Rules
 
