@@ -273,3 +273,21 @@ def test_go_live_deployment_is_dispatch_only():
         condition = workflow["jobs"][f"deploy-{mode}"]["if"]
         assert "github.event_name == 'workflow_dispatch'" in condition
         assert "github.event_name == 'push'" not in condition
+
+
+def test_go_live_normalizes_source_identity(client, monkeypatch):
+    revision = "aB" * 20
+    monkeypatch.setenv("SOURCE_COMMIT", f" {revision}\n")
+    assert client.get("/health").json()["source_commit"] == revision.lower()
+
+
+def test_go_live_session_fails_closed_when_http_client_rejects_configuration(client, monkeypatch):
+    from unittest.mock import AsyncMock
+
+    import httpx
+
+    monkeypatch.setenv("PORTAL_SESSION_AUTH_URL", "https://sso.example.invalid/oauth2/auth")
+    monkeypatch.setattr(httpx.AsyncClient, "get", AsyncMock(side_effect=ValueError("invalid request")))
+    response = client.get("/api/session", headers={"Cookie": "_oauth2_proxy=synthetic"})
+    assert response.status_code == 401
+    assert response.json() == {"authenticated": False}

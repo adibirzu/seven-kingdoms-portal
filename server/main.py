@@ -286,9 +286,9 @@ async def add_process_time_header(request: Request, call_next):
 
 @app.get("/health")
 def health() -> dict:
-    commit = os.getenv("SOURCE_COMMIT", "")
+    commit = os.getenv("SOURCE_COMMIT", "").strip().lower()
     return {
-        "source_commit": commit if re.fullmatch(r"[0-9a-fA-F]{40}", commit) else None,
+        "source_commit": commit if re.fullmatch(r"[0-9a-f]{40}", commit) else None,
         "status": "healthy",
         "timestamp": time.time(),
         "version": "4.0.0-CALDERA-ENHANCED",
@@ -360,7 +360,7 @@ async def portal_session(request: Request) -> JSONResponse:
                 async with httpx.AsyncClient(timeout=3.0, trust_env=False, follow_redirects=False) as client:
                     session = await client.get(auth_url, headers={"Cookie": cookie})
                 authenticated = session.status_code == 202
-        except (httpx.HTTPError, httpx.InvalidURL):
+        except (httpx.HTTPError, httpx.InvalidURL, ValueError):
             pass
     return JSONResponse(
         content={"authenticated": authenticated},
